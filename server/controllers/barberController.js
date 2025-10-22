@@ -7,8 +7,9 @@ import connectDB from "../config/db.js";
 export const getBarbers = async (req, res) => {
   try {
     await connectDB();
-    const barbers = await Barber.find();
-
+    const barbers = await Barber.find({ active: true }).select(
+      "firstName lastName specialty experience rating"
+    );
     res.status(200).json({
       success: true,
       count: barbers.length,

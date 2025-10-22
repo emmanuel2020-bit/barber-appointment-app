@@ -16,7 +16,7 @@ const generateToken = (id) => {
 export const register = async (req, res) => {
   try {
     await connectDB();
-    const { firstName, lastName, email, phone, password } = req.body;
+    const { username, email, password } = req.body;
 
     // Check if user exists
     const userExists = await User.findOne({ email });
@@ -29,10 +29,8 @@ export const register = async (req, res) => {
 
     // Create user
     const user = await User.create({
-      firstName,
-      lastName,
+      username,
       email,
-      phone,
       password,
       role: "customer",
     });
@@ -50,10 +48,8 @@ export const register = async (req, res) => {
       token,
       user: {
         id: user._id,
-        firstName: user.firstName,
-        lastName: user.lastName,
+        username: user.username,
         email: user.email,
-        phone: user.phone,
         role: user.role,
       },
     });
@@ -110,10 +106,8 @@ export const login = async (req, res) => {
       token,
       user: {
         id: user._id,
-        firstName: user.firstName,
-        lastName: user.lastName,
+        username: user.username,
         email: user.email,
-        phone: user.phone,
         role: user.role,
       },
     });
@@ -153,11 +147,7 @@ export const getMe = async (req, res) => {
 export const updateProfile = async (req, res) => {
   try {
     await connectDB();
-    const fieldsToUpdate = {
-      firstName: req.body.firstName,
-      lastName: req.body.lastName,
-      phone: req.body.phone,
-    };
+    const fieldsToUpdate = { ...req.body };
 
     const user = await User.findByIdAndUpdate(req.user.id, fieldsToUpdate, {
       new: true,

@@ -17,7 +17,7 @@ export const getAppointments = async (req, res) => {
     await connectDB();
     const appointments = await Appointment.find({ customer: req.user.id })
       .populate("service", "name duration price")
-      .populate("barber", "name specialty")
+      .populate("barber", "firstName lastName specialty")
       .sort("-createdAt");
 
     res.status(200).json({
@@ -42,7 +42,7 @@ export const getAppointment = async (req, res) => {
     await connectDB();
     const appointment = await Appointment.findById(req.params.id)
       .populate("service", "name duration price")
-      .populate("barber", "name specialty")
+      .populate("barber", "firstName lastName specialty")
       .populate("customer", "firstName lastName email phone");
 
     if (!appointment) {
@@ -98,7 +98,7 @@ export const createAppointment = async (req, res) => {
     // Check if slot is available
     const existingAppointment = await Appointment.findOne({
       barber: barberId,
-      date: new Date(date),
+      date: new Date(new Date(date).setUTCHours(0, 0, 0, 0)),
       time,
       status: { $ne: "cancelled" },
     });
@@ -116,11 +116,11 @@ export const createAppointment = async (req, res) => {
       customer: req.user.id,
       service: serviceId,
       barber: barberId,
-      date: new Date(date),
+      date: new Date(new Date(date).setUTCHours(0, 0, 0, 0)),
       time,
       price: service.price,
       notes: notes || "",
-      status: "confirmed",
+      status: "Booked",
     });
 
     // Update customer stats
@@ -128,14 +128,14 @@ export const createAppointment = async (req, res) => {
       { user: req.user.id },
       {
         $inc: { totalVisits: 1, totalSpent: service.price },
-        lastVisit: new Date(date),
+        lastVisit: new Date(new Date(date).setUTCHours(0, 0, 0, 0)),
       }
     );
 
     // Populate appointment details
     const populatedAppointment = await Appointment.findById(appointment._id)
       .populate("service", "name duration price")
-      .populate("barber", "name specialty");
+      .populate("barber", "firstName lastName specialty");
 
     res.status(201).json({
       success: true,
@@ -144,7 +144,7 @@ export const createAppointment = async (req, res) => {
   } catch (error) {
     res.status(500).json({
       success: false,
-      message: "Error creating appointment",
+      message: error.message || "Error creating appointment",
       error: error.message,
     });
   }
@@ -181,7 +181,7 @@ export const updateAppointment = async (req, res) => {
       runValidators: true,
     })
       .populate("service", "name duration price")
-      .populate("barber", "name specialty");
+      .populate("barber", "firstName lastName specialty");
 
     res.status(200).json({
       success: true,

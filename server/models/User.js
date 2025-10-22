@@ -2,14 +2,18 @@ import mongoose from "mongoose";
 import bcrypt from "bcryptjs";
 
 const userSchema = new mongoose.Schema({
+  username: {
+    type: String,
+    required: [true, "Please provide a username"],
+    unique: true,
+    trim: true,
+  },
   firstName: {
     type: String,
-    required: [true, "Please provide first name"],
     trim: true,
   },
   lastName: {
     type: String,
-    required: [true, "Please provide last name"],
     trim: true,
   },
   email: {
@@ -24,7 +28,6 @@ const userSchema = new mongoose.Schema({
   },
   phone: {
     type: String,
-    required: [true, "Please provide phone number"],
   },
   password: {
     type: String,
