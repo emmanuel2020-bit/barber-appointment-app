@@ -56,6 +56,10 @@ const BarberDashboardPage = () => {
   return (
     <div>
       <h1>Barber Dashboard</h1>
+      <p>
+        Welcome to your dashboard. Here you can manage your appointments and
+        profile.
+      </p>
 
       {profile && !showProfileForm && (
         <div className="profile-summary">
