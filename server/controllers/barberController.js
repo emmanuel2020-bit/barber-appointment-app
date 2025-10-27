@@ -135,3 +135,53 @@ export const deleteBarber = async (req, res) => {
     });
   }
 };
+
+// @desc    Get current barber's profile
+// @route   GET /api/barbers/profile/me
+// @access  Private/Barber
+export const getMyProfile = async (req, res) => {
+  try {
+    await connectDB();
+    // req.user is attached from the 'protect' middleware
+    const barberProfile = await Barber.findOne({ email: req.user.email });
+
+    if (!barberProfile) {
+      return res.status(404).json({ message: "Barber profile not found." });
+    }
+    res.status(200).json(barberProfile);
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: "Error fetching barber profile",
+      error: error.message,
+    });
+  }
+};
+
+// @desc    Update current barber's profile
+// @route   PUT /api/barbers/profile/me
+// @access  Private/Barber
+export const updateMyProfile = async (req, res) => {
+  try {
+    await connectDB();
+    const barberProfile = await Barber.findOneAndUpdate(
+      { email: req.user.email },
+      req.body,
+      {
+        new: true,
+        runValidators: true,
+      }
+    );
+
+    if (!barberProfile) {
+      return res.status(404).json({ message: "Barber profile not found." });
+    }
+    res.status(200).json(barberProfile);
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: "Error updating barber profile",
+      error: error.message,
+    });
+  }
+};

@@ -37,8 +37,13 @@ const userSchema = new mongoose.Schema({
   },
   role: {
     type: String,
-    enum: ["customer", "admin"],
+    enum: ["customer", "barber", "admin"],
     default: "customer",
+  },
+  status: {
+    type: String,
+    enum: ["pending", "approved", "suspended"],
+    default: "pending",
   },
   createdAt: {
     type: Date,

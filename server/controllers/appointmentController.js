@@ -15,16 +15,32 @@ const generateConfirmationNumber = () => {
 export const getAppointments = async (req, res) => {
   try {
     await connectDB();
-    const appointments = await Appointment.find({ customer: req.user.id })
-      .populate("service", "name duration price")
-      .populate("barber", "firstName lastName specialty")
-      .sort("-createdAt");
 
-    res.status(200).json({
-      success: true,
-      count: appointments.length,
-      appointments,
-    });
+    let query;
+    if (req.user.role === "barber") {
+      const barberProfile = await Barber.findOne({ email: req.user.email });
+      if (!barberProfile) {
+        return res.status(200).json({
+          success: true,
+          count: 0,
+          appointments: [],
+        });
+      }
+      query = { barber: barberProfile._id };
+    } else {
+      query = { customer: req.user.id };
+    }
+
+    const appointments = await Appointment.find(query)
+      .populate("service", "name")
+      .populate("barber", "firstName lastName")
+      .populate({
+        path: "customer",
+        select: "firstName lastName email",
+      })
+      .sort("-date");
+
+    res.status(200).json(appointments);
   } catch (error) {
     res.status(500).json({
       success: false,

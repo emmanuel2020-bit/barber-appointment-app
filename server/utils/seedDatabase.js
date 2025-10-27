@@ -131,6 +131,19 @@ const seedDatabase = async () => {
     const createdBarbers = await Barber.insertMany(barbers);
     console.log("Barbers seeded");
 
+    // Create user accounts for barbers
+    for (const barber of createdBarbers) {
+      await User.create({
+        username: `${barber.firstName.toLowerCase()}${barber.lastName.toLowerCase()}`,
+        email: barber.email,
+        password: "password", // Default password for barbers
+        role: "barber",
+        firstName: barber.firstName,
+        lastName: barber.lastName,
+      });
+    }
+    console.log("Barber user accounts created");
+
     // Create admin user
     const adminUser = await User.create(admin);
     console.log("Admin user created");
